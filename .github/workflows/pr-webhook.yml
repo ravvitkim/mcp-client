@@ -1,0 +1,24 @@
+name: Pull Request Webhook
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  notify-webhook:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send PR Notification
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+            -d '{
+            "repository_owner": "${{ github.repository_owner }}",
+            "repository_name": "${{ github.event.repository.name }}",
+            "pull_request_number": ${{ github.event.pull_request.number }},
+            "pull_request_url": "${{ github.event.pull_request.html_url }}",
+            "action": "${{ github.event.action }}", 
+            "pull_request_title": "${{ github.event.pull_request.title }}",
+            "pull_request_author": "${{ github.event.pull_request.user.login }}"
+          }' \
+          "http://localhost:5678/webhook-test/91ecbbf1-8c30-42a9-bc06-3a1afdd8852f/webhook"
